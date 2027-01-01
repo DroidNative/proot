@@ -122,5 +122,6 @@ Default owner is the host uid, which fake_id0 shows as the guest's user.
 checks with the PC as guest (`-r /`). Needs a noexec tmpfs writable by the
 user (`/run/lock`), libfuse3 headers and git. Further suites with the same
 argument: `binfmt.sh` (binfmt_misc emulation), `tracer.sh` (hidden
-TracerPid), `net.sh` (`/proc/net/tcp` from dn_net) and `seccomp.sh` (the
-program's own seccomp filter, `seccomp-trap.c`).
+TracerPid), `net.sh` (`/proc/net/tcp` from dn_net), `seccomp.sh` (the
+program's own seccomp filter, `seccomp-trap.c`) and `clone3.sh` (clone3
+answered with ENOSYS, threads through clone, `clone3-thread.c`).

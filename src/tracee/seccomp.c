@@ -442,6 +442,7 @@ static int handle_seccomp_event_common(Tracee *tracee)
 	case PR_fspick:
 	case PR_mount_setattr:
 	case PR_fchmodat2:
+	case PR_clone3:
 		set_result_after_seccomp(tracee, -ENOSYS);
 		break;
 

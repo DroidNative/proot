@@ -2931,26 +2931,17 @@ int translate_syscall_enter(Tracee *tracee)
 		break;
 	}
 
-	case PR_clone3: {
-		word_t args_addr = peek_reg(tracee, CURRENT, SYSARG_1);
-		word_t flags;
-
-		if (args_addr != 0) {
-			errno = 0;
-			flags = peek_word(tracee, args_addr);
-			if (errno == 0 && (flags & CLONE_NS_MASK) != 0) {
-				if ((flags & CLONE_NEWNS) != 0)
-					tracee->clone_stripped_newns = true;
-				if ((flags & CLONE_NEWNET) != 0)
-					tracee->clone_stripped_newnet = true;
-				poke_word(tracee, args_addr,
-					  flags & ~(word_t) CLONE_NS_MASK);
-			}
-		}
-		force_fork_sysexit(tracee);
-		status = 0;
+	/* clone3(2) is refused with ENOSYS, as on kernels before 5.3;
+	 * glibc and musl then create threads and processes with
+	 * clone(2).  Some vendor kernels (Fairphone 4, 4.19.325 from
+	 * 2026-09) have a broken clone3 backport that ignores struct
+	 * clone_args and forks: every pthread_create() made a process
+	 * with its own memory and files, and GTK programs hung.  Nothing
+	 * a guest can do under PRoot needs clone3 (CLONE_INTO_CGROUP,
+	 * set_tid).  The seccomp SIGSYS path answers the same way.  */
+	case PR_clone3:
+		status = -ENOSYS;
 		break;
-	}
 
 	case PR_fork:
 	case PR_vfork:
